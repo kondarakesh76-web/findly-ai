@@ -68,4 +68,5 @@ await intake('asha',{...base,kind:'lost',name:'[DEMO] Black laptop bag',privateD
 await intake('ravi',{...base,kind:'found',name:'[DEMO] Black bag',privateDetails:['blue keychain','star sticker']});
 await persist();}
 app.listen(Number(process.env.PORT)||8080,()=>console.log('Findly running'));
+app.get('/',(_req,res)=>res.redirect('/index.html'));
 export default app;
