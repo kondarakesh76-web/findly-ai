@@ -4,7 +4,7 @@ Set GEMINI_API_KEY and GEMINI_MODEL (a current model from Google AI Studio). Wit
 
 Demo: as asha answer "blue keychain" and "star sticker"; as admin approve; confirm as asha and ravi.
 
-Deploy: `gcloud run deploy findly-ai --source . --region asia-south1 --allow-unauthenticated --max-instances 1 --set-env-vars GEMINI_MODEL=MODEL --set-secrets GEMINI_API_KEY=gemini-key:latest`
-(create the gemini-key secret and grant the service account access first).
+## Deploy (Vercel)
+Import the GitHub repo at vercel.com/new. Env vars: GEMINI_API_KEY, GEMINI_MODEL, FIREBASE_SERVICE_ACCOUNT (the whole key JSON; never commit it).
 
-Limits: demo users (anyone can pick admin), data resets on restart. Do not enter real personal data.
+Limits: demo users (anyone can pick admin), simultaneous edits can overwrite each other. Do not enter real personal data.
