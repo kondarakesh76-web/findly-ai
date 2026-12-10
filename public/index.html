@@ -1,0 +1,24 @@
+<!doctype html><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Findly AI</title>
+<style>body{background:#08090d;color:#e8e9f2;font:16px/1.5 system-ui;max-width:700px;margin:auto;padding:16px}section{border:1px solid #8b5cf6;border-radius:14px;padding:16px;margin:14px 0;background:#12131d}
+input,select,button{font:inherit;width:100%;box-sizing:border-box;margin:4px 0;padding:9px;border-radius:8px;border:1px solid #444a66;background:#11131c;color:inherit}button{background:#6d3df5}b{color:#22d3ee}</style>
+<h1>Lost something? Let AI find it.</h1><label>Demo user<select id="who"><option>asha<option>ravi<option>admin</select></label>
+<section><form id="f"><select name="kind"><option value="lost">I lost an item<option value="found">I found an item</select><input name="name" placeholder="Item name" required>
+<select name="category"><option>Electronics<option>Bags<option>Documents<option>Accessories<option>Clothing<option>Books<option>Keys<option>Personal belongings<option>Other</select>
+<input name="description" placeholder="Public description" required><input name="location" placeholder="Location" required><input name="time" type="datetime-local" required>
+<input name="secret" placeholder="Private details, comma separated"><input name="img" type="file" accept="image/png,image/jpeg,image/webp"><button>Submit report</button></form><p id="msg" role="status"></p></section><div id="out"></div>
+<script>
+const $=s=>document.querySelector(s),esc=s=>String(s).replace(/[&<>"]/g,c=>'&#'+c.charCodeAt(0)+';');
+async function api(url,body){const r=await fetch('/api/'+url,{method:body?'POST':'GET',headers:{'content-type':'application/json','x-demo-user':$('#who').value},body:body&&JSON.stringify(body)});
+const j=await r.json().catch(()=>({error:'Request failed. Try a smaller image.'}));if(!r.ok){$('#msg').textContent=j.error;throw j}return j}
+async function load(){const s=await api('state');$('#out').innerHTML='<h2>Notifications ('+s.notes.length+')</h2>'+s.notes.map(n=>'<div>'+esc(n.text)+'</div>').join('')+'<h2>AI investigation center</h2>'+(s.matches.map(m=>{
+const btn=(x,t)=>`<button onclick="act('${m.id}','${x}')">${t}</button>`;let a='';
+if(m.claimant&&m.status==='NOT_STARTED')a=s.questions.map(q=>`<label>${q}<input class="a${m.id}"></label>`).join('')+btn('verify','Send answers');
+if(m.review&&m.status==='PENDING_REVIEW')a=`<p>Answers: ${esc(m.review.answers.join(' | '))}<br>Finder notes: ${esc(m.review.notes.join(' | '))}<br>Consistency: ${m.review.consistency}%</p>`+btn('approve','Approve claim')+btn('reject','Reject claim');
+if(!m.review&&m.status==='APPROVED')a=btn('confirm','Confirm handover');
+return `<section><b>${m.total}/100, ${m.label}</b><p>${esc(m.lost)} and ${esc(m.found)}<br>Status: ${m.status}<br>${Object.entries(m.parts).map(([k,v])=>k+' '+Math.round(v*100)+'%').join(', ')}<br>Time gap: ${m.hours} h. ${m.ai?'Gemini-assisted':'Fallback mode'}</p><small>${m.log.map(esc).join('<br>')}</small>${a}</section>`}).join('')||'<p>No matches yet. Submit a report.</p>')}
+async function act(id,x){await api(`matches/${id}/${x}`,{answers:[...document.getElementsByClassName('a'+id)].map(i=>i.value)});load()}
+$('#f').onsubmit=async e=>{e.preventDefault();const d=Object.fromEntries(new FormData(e.target)),file=d.img;d.privateDetails=d.secret.split(',').map(x=>x.trim()).filter(Boolean);delete d.secret;delete d.img;
+if(file.size)d.image=await new Promise(r=>{const f=new FileReader();f.onload=()=>r(f.result);f.readAsDataURL(file)});
+$('#msg').textContent='Analyzing…';await api('reports',d);$('#msg').textContent='Report submitted';e.target.reset();load()};
+$('#who').onchange=load;load();
+</script>
