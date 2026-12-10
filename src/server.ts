@@ -36,7 +36,7 @@ app.use('/api',(req,res,next)=>{
   const n=(hits.get(req.ip!)??0)+1;hits.set(req.ip!,n);
   if(n>120) return void res.status(429).json({error:'Too many requests. Wait a minute.'});
   const u=req.get('x-demo-user')??'';
-  if(!Object.hasOwn(USERS,u)) return void res.status(401).json({error:'Sign in first.'});
+    if(!Object.prototype.hasOwnProperty.call(USERS,u)) return void res.status(401).json({error:'Sign in first.'});
   res.locals.user=u;
   load({reports,matches,notes}).then(()=>next(),next); // serverless: reload each time
 });
